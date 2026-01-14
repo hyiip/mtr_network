@@ -4,7 +4,6 @@ Tests the claim: Any two MTR stations can be reached with <=2 transfers (excludi
 """
 
 import networkx as nx
-import matplotlib.pyplot as plt
 from collections import defaultdict
 from itertools import combinations
 
@@ -28,7 +27,6 @@ chinese_names = {
     "Shau Kei Wan": "筲箕灣",
     "Heng Fa Chuen": "杏花邨",
     "Chai Wan": "柴灣",
-
     # Tsuen Wan Line
     "Tsuen Wan": "荃灣",
     "Tai Wo Hau": "大窩口",
@@ -44,7 +42,6 @@ chinese_names = {
     "Yau Ma Tei": "油麻地",
     "Jordan": "佐敦",
     "Tsim Sha Tsui": "尖沙咀",
-
     # Kwun Tong Line
     "Whampoa": "黃埔",
     "Ho Man Tin": "何文田",
@@ -60,19 +57,16 @@ chinese_names = {
     "Lam Tin": "藍田",
     "Yau Tong": "油塘",
     "Tiu Keng Leng": "調景嶺",
-
     # Tseung Kwan O Line
     "Tseung Kwan O": "將軍澳",
     "Hang Hau": "坑口",
     "Po Lam": "寶琳",
     "LOHAS Park": "康城",
-
     # South Island Line
     "Ocean Park": "海洋公園",
     "Wong Chuk Hang": "黃竹坑",
     "Lei Tung": "利東",
     "South Horizons": "海怡半島",
-
     # Tung Chung Line
     "Hong Kong": "香港",
     "Kowloon": "九龍",
@@ -81,14 +75,11 @@ chinese_names = {
     "Tsing Yi": "青衣",
     "Sunny Bay": "欣澳",
     "Tung Chung": "東涌",
-
     # Airport Express
     "Airport": "機場",
     "AsiaWorld-Expo": "博覽館",
-
     # Disneyland Resort Line
     "Disneyland Resort": "迪士尼",
-
     # East Rail Line
     "Exhibition Centre": "會展",
     "Hung Hom": "紅磡",
@@ -104,7 +95,6 @@ chinese_names = {
     "Sheung Shui": "上水",
     "Lo Wu": "羅湖",
     "Lok Ma Chau": "落馬洲",
-
     # Tuen Ma Line
     "Tuen Mun": "屯門",
     "Siu Hong": "兆康",
@@ -132,53 +122,140 @@ chinese_names = {
 # Define MTR lines and their stations
 lines = {
     "Island": [
-        "Kennedy Town", "HKU", "Sai Ying Pun", "Sheung Wan", "Central",
-        "Admiralty", "Wan Chai", "Causeway Bay", "Tin Hau", "Fortress Hill",
-        "North Point", "Quarry Bay", "Tai Koo", "Sai Wan Ho", "Shau Kei Wan",
-        "Heng Fa Chuen", "Chai Wan"
+        "Kennedy Town",
+        "HKU",
+        "Sai Ying Pun",
+        "Sheung Wan",
+        "Central",
+        "Admiralty",
+        "Wan Chai",
+        "Causeway Bay",
+        "Tin Hau",
+        "Fortress Hill",
+        "North Point",
+        "Quarry Bay",
+        "Tai Koo",
+        "Sai Wan Ho",
+        "Shau Kei Wan",
+        "Heng Fa Chuen",
+        "Chai Wan",
     ],
     "Tsuen Wan": [
-        "Tsuen Wan", "Tai Wo Hau", "Kwai Hing", "Kwai Fong", "Lai King",
-        "Mei Foo", "Lai Chi Kok", "Cheung Sha Wan", "Sham Shui Po",
-        "Prince Edward", "Mong Kok", "Yau Ma Tei", "Jordan", "Tsim Sha Tsui",
-        "Admiralty", "Central"
+        "Tsuen Wan",
+        "Tai Wo Hau",
+        "Kwai Hing",
+        "Kwai Fong",
+        "Lai King",
+        "Mei Foo",
+        "Lai Chi Kok",
+        "Cheung Sha Wan",
+        "Sham Shui Po",
+        "Prince Edward",
+        "Mong Kok",
+        "Yau Ma Tei",
+        "Jordan",
+        "Tsim Sha Tsui",
+        "Admiralty",
+        "Central",
     ],
     "Kwun Tong": [
-        "Whampoa", "Ho Man Tin", "Yau Ma Tei", "Mong Kok", "Prince Edward",
-        "Shek Kip Mei", "Kowloon Tong", "Lok Fu", "Wong Tai Sin", "Diamond Hill",
-        "Choi Hung", "Kowloon Bay", "Ngau Tau Kok", "Kwun Tong", "Lam Tin",
-        "Yau Tong", "Tiu Keng Leng"
+        "Whampoa",
+        "Ho Man Tin",
+        "Yau Ma Tei",
+        "Mong Kok",
+        "Prince Edward",
+        "Shek Kip Mei",
+        "Kowloon Tong",
+        "Lok Fu",
+        "Wong Tai Sin",
+        "Diamond Hill",
+        "Choi Hung",
+        "Kowloon Bay",
+        "Ngau Tau Kok",
+        "Kwun Tong",
+        "Lam Tin",
+        "Yau Tong",
+        "Tiu Keng Leng",
     ],
     "Tseung Kwan O": [
-        "North Point", "Quarry Bay", "Yau Tong", "Tiu Keng Leng",
-        "Tseung Kwan O", "Hang Hau", "Po Lam"
+        "North Point",
+        "Quarry Bay",
+        "Yau Tong",
+        "Tiu Keng Leng",
+        "Tseung Kwan O",
+        "Hang Hau",
+        "Po Lam",
     ],
     "South Island": [
-        "Admiralty", "Ocean Park", "Wong Chuk Hang", "Lei Tung", "South Horizons"
+        "Admiralty",
+        "Ocean Park",
+        "Wong Chuk Hang",
+        "Lei Tung",
+        "South Horizons",
     ],
     "Tung Chung": [
-        "Hong Kong", "Kowloon", "Olympic", "Nam Cheong", "Lai King",
-        "Tsing Yi", "Sunny Bay", "Tung Chung"
+        "Hong Kong",
+        "Kowloon",
+        "Olympic",
+        "Nam Cheong",
+        "Lai King",
+        "Tsing Yi",
+        "Sunny Bay",
+        "Tung Chung",
     ],
     "Airport Express": [
-        "Hong Kong", "Kowloon", "Tsing Yi", "Airport", "AsiaWorld-Expo"
+        "Hong Kong",
+        "Kowloon",
+        "Tsing Yi",
+        "Airport",
+        "AsiaWorld-Expo",
     ],
-    "Disneyland Resort": [
-        "Sunny Bay", "Disneyland Resort"
-    ],
+    "Disneyland Resort": ["Sunny Bay", "Disneyland Resort"],
     "East Rail": [
-        "Admiralty", "Exhibition Centre", "Hung Hom", "Mong Kok East",
-        "Kowloon Tong", "Tai Wai", "Sha Tin", "Fo Tan", "Racecourse",
-        "University", "Tai Po Market", "Tai Wo", "Fanling", "Sheung Shui",
-        "Lo Wu"
+        "Admiralty",
+        "Exhibition Centre",
+        "Hung Hom",
+        "Mong Kok East",
+        "Kowloon Tong",
+        "Tai Wai",
+        "Sha Tin",
+        "Fo Tan",
+        "Racecourse",
+        "University",
+        "Tai Po Market",
+        "Tai Wo",
+        "Fanling",
+        "Sheung Shui",
+        "Lo Wu",
     ],
     "Tuen Ma": [
-        "Tuen Mun", "Siu Hong", "Tin Shui Wai", "Long Ping", "Yuen Long",
-        "Kam Sheung Road", "Tsuen Wan West", "Mei Foo", "Nam Cheong",
-        "Austin", "East Tsim Sha Tsui", "Hung Hom", "Ho Man Tin",
-        "To Kwa Wan", "Sung Wong Toi", "Kai Tak", "Diamond Hill",
-        "Hin Keng", "Tai Wai", "Che Kung Temple", "Sha Tin Wai", "City One",
-        "Shek Mun", "Tai Shui Hang", "Heng On", "Ma On Shan", "Wu Kai Sha"
+        "Tuen Mun",
+        "Siu Hong",
+        "Tin Shui Wai",
+        "Long Ping",
+        "Yuen Long",
+        "Kam Sheung Road",
+        "Tsuen Wan West",
+        "Mei Foo",
+        "Nam Cheong",
+        "Austin",
+        "East Tsim Sha Tsui",
+        "Hung Hom",
+        "Ho Man Tin",
+        "To Kwa Wan",
+        "Sung Wong Toi",
+        "Kai Tak",
+        "Diamond Hill",
+        "Hin Keng",
+        "Tai Wai",
+        "Che Kung Temple",
+        "Sha Tin Wai",
+        "City One",
+        "Shek Mun",
+        "Tai Shui Hang",
+        "Heng On",
+        "Ma On Shan",
+        "Wu Kai Sha",
     ],
 }
 
@@ -191,7 +268,7 @@ interchange_walkways = [
 # Branch connections (same line, no transfer needed)
 # Format: (station1, station2, line_name)
 branch_edges = [
-    ("Sheung Shui", "Lok Ma Chau", "East Rail"),      # East Rail branch to Lok Ma Chau
+    ("Sheung Shui", "Lok Ma Chau", "East Rail"),  # East Rail branch to Lok Ma Chau
     ("Tseung Kwan O", "LOHAS Park", "Tseung Kwan O"),  # TKO branch to LOHAS Park
 ]
 
@@ -214,9 +291,9 @@ def build_mtr_graph():
         for i in range(len(stations) - 1):
             G.add_edge(
                 (stations[i], line_name),
-                (stations[i+1], line_name),
+                (stations[i + 1], line_name),
                 weight=0,
-                edge_type="same_line"
+                edge_type="same_line",
             )
 
     # Add branch edges (same line, no transfer)
@@ -227,16 +304,13 @@ def build_mtr_graph():
             (junction, line_name),
             (branch_station, line_name),
             weight=0,
-            edge_type="same_line"
+            edge_type="same_line",
         )
 
     for station, serving_lines in station_lines.items():
         for line1, line2 in combinations(serving_lines, 2):
             G.add_edge(
-                (station, line1),
-                (station, line2),
-                weight=1,
-                edge_type="transfer"
+                (station, line1), (station, line2), weight=1, edge_type="transfer"
             )
 
     for station1, station2 in interchange_walkways:
@@ -245,10 +319,7 @@ def build_mtr_graph():
         for line1 in lines1:
             for line2 in lines2:
                 G.add_edge(
-                    (station1, line1),
-                    (station2, line2),
-                    weight=1,
-                    edge_type="walkway"
+                    (station1, line1), (station2, line2), weight=1, edge_type="walkway"
                 )
 
     return G, station_lines
@@ -263,16 +334,16 @@ def min_transfers(G, station_lines, start_station, end_station):
     end_nodes = set((end_station, line) for line in station_lines[end_station])
 
     if not start_nodes or not end_nodes:
-        return float('inf'), []
+        return float("inf"), []
 
-    min_cost = float('inf')
+    min_cost = float("inf")
     best_path = []
 
     for start_node in start_nodes:
         for end_node in end_nodes:
             try:
-                path = nx.dijkstra_path(G, start_node, end_node, weight='weight')
-                cost = nx.dijkstra_path_length(G, start_node, end_node, weight='weight')
+                path = nx.dijkstra_path(G, start_node, end_node, weight="weight")
+                cost = nx.dijkstra_path_length(G, start_node, end_node, weight="weight")
                 if cost < min_cost:
                     min_cost = cost
                     best_path = path
@@ -294,7 +365,7 @@ def extract_interchanges(path):
         if line != current_line:
             # Transfer happened - the station where we transfer is an interchange
             # It could be same station (normal transfer) or different station (walkway)
-            prev_station = path[i-1][0]
+            prev_station = path[i - 1][0]
             if prev_station == station:
                 interchanges.append(station)
             else:
@@ -313,11 +384,14 @@ def format_route_chinese(start, end, path):
     end_cn = get_chinese(end)
 
     if interchanges:
-        interchange_str = ", ".join([
-            get_chinese(ic) if "/" not in ic
-            else "/".join(get_chinese(s) for s in ic.split("/"))
-            for ic in interchanges
-        ])
+        interchange_str = ", ".join(
+            [
+                get_chinese(ic)
+                if "/" not in ic
+                else "/".join(get_chinese(s) for s in ic.split("/"))
+                for ic in interchanges
+            ]
+        )
         return f"{start_cn} -> [{interchange_str}] -> {end_cn}"
     else:
         return f"{start_cn} -> {end_cn}"
@@ -346,7 +420,7 @@ def analyze_network(exclude_disneyland=True):
     print(f"Analyzing {total_pairs} station pairs...")
 
     for i, station1 in enumerate(station_list):
-        for station2 in station_list[i+1:]:
+        for station2 in station_list[i + 1 :]:
             transfers, path = min_transfers(G, station_lines, station1, station2)
             transfer_distribution[transfers] += 1
 
@@ -356,9 +430,9 @@ def analyze_network(exclude_disneyland=True):
             elif transfers == max_transfers:
                 worst_pairs.append((station1, station2, transfers, path))
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("RESULTS")
-    print("="*70)
+    print("=" * 70)
 
     print("\nTransfer Distribution:")
     for t in sorted(transfer_distribution.keys()):
@@ -368,12 +442,16 @@ def analyze_network(exclude_disneyland=True):
     print(f"\nMaximum transfers needed: {max_transfers}")
 
     if max_transfers > 2:
-        print(f"\n[!] CLAIM IS FALSE! Found {len(worst_pairs)} pairs requiring {max_transfers} transfers:\n")
+        print(
+            f"\n[!] CLAIM IS FALSE! Found {len(worst_pairs)} pairs requiring {max_transfers} transfers:\n"
+        )
         for idx, (s1, s2, t, path) in enumerate(worst_pairs, 1):
             route = format_route_chinese(s1, s2, path)
             print(f"  {idx:2d}. {route}")
     else:
-        print(f"\n[OK] CLAIM IS TRUE! All station pairs can be reached with <=2 transfers.")
+        print(
+            "\n[OK] CLAIM IS TRUE! All station pairs can be reached with <=2 transfers."
+        )
 
     return transfer_distribution, worst_pairs
 
@@ -406,22 +484,30 @@ def test_from_station(source, targets=None):
 
 if __name__ == "__main__":
     print("MTR Network Transfer Analysis")
-    print("="*70)
+    print("=" * 70)
     print("Testing claim: Any two stations reachable with <=2 transfers")
     print("(Excluding Disneyland Resort)")
-    print("="*70 + "\n")
+    print("=" * 70 + "\n")
+
+    analyze_network(exclude_disneyland=True)
+
+    print("MTR Network Transfer Analysis")
+    print("=" * 70)
+    print("Testing claim: Any two stations reachable with <=2 transfers")
+    print("(Including Disneyland Resort)")
+    print("=" * 70 + "\n")
 
     analyze_network(exclude_disneyland=False)
 
-    # Test Airport to Kwun Tong Line stations
-    kwun_tong_line = [
-        "Whampoa", "Ho Man Tin", "Yau Ma Tei", "Mong Kok", "Prince Edward",
-        "Shek Kip Mei", "Kowloon Tong", "Lok Fu", "Wong Tai Sin", "Diamond Hill",
-        "Choi Hung", "Kowloon Bay", "Ngau Tau Kok", "Kwun Tong", "Lam Tin",
-        "Yau Tong", "Tiu Keng Leng"
-    ]
+    # # Test Airport to Kwun Tong Line stations
+    # kwun_tong_line = [
+    #     "Whampoa", "Ho Man Tin", "Yau Ma Tei", "Mong Kok", "Prince Edward",
+    #     "Shek Kip Mei", "Kowloon Tong", "Lok Fu", "Wong Tai Sin", "Diamond Hill",
+    #     "Choi Hung", "Kowloon Bay", "Ngau Tau Kok", "Kwun Tong", "Lam Tin",
+    #     "Yau Tong", "Tiu Keng Leng"
+    # ]
 
-    print("\n" + "="*70)
-    print("DEBUG: Airport to Kwun Tong Line stations")
-    print("="*70)
-    test_from_station("Airport", kwun_tong_line)
+    # print("\n" + "="*70)
+    # print("DEBUG: Airport to Kwun Tong Line stations")
+    # print("="*70)
+    # test_from_station("Airport", kwun_tong_line)
