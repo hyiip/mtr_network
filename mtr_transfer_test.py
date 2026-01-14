@@ -4,13 +4,132 @@ Tests the claim: Any two MTR stations can be reached with <=2 transfers (excludi
 """
 
 import networkx as nx
+import matplotlib.pyplot as plt
 from collections import defaultdict
 from itertools import combinations
-import heapq
 
-# Define MTR lines and their stations (based on 2024 map)
-# Each line is a list of stations in order
+# Chinese station names mapping
+chinese_names = {
+    # Island Line
+    "Kennedy Town": "堅尼地城",
+    "HKU": "香港大學",
+    "Sai Ying Pun": "西營盤",
+    "Sheung Wan": "上環",
+    "Central": "中環",
+    "Admiralty": "金鐘",
+    "Wan Chai": "灣仔",
+    "Causeway Bay": "銅鑼灣",
+    "Tin Hau": "天后",
+    "Fortress Hill": "炮台山",
+    "North Point": "北角",
+    "Quarry Bay": "鰂魚涌",
+    "Tai Koo": "太古",
+    "Sai Wan Ho": "西灣河",
+    "Shau Kei Wan": "筲箕灣",
+    "Heng Fa Chuen": "杏花邨",
+    "Chai Wan": "柴灣",
 
+    # Tsuen Wan Line
+    "Tsuen Wan": "荃灣",
+    "Tai Wo Hau": "大窩口",
+    "Kwai Hing": "葵興",
+    "Kwai Fong": "葵芳",
+    "Lai King": "荔景",
+    "Mei Foo": "美孚",
+    "Lai Chi Kok": "荔枝角",
+    "Cheung Sha Wan": "長沙灣",
+    "Sham Shui Po": "深水埗",
+    "Prince Edward": "太子",
+    "Mong Kok": "旺角",
+    "Yau Ma Tei": "油麻地",
+    "Jordan": "佐敦",
+    "Tsim Sha Tsui": "尖沙咀",
+
+    # Kwun Tong Line
+    "Whampoa": "黃埔",
+    "Ho Man Tin": "何文田",
+    "Shek Kip Mei": "石硤尾",
+    "Kowloon Tong": "九龍塘",
+    "Lok Fu": "樂富",
+    "Wong Tai Sin": "黃大仙",
+    "Diamond Hill": "鑽石山",
+    "Choi Hung": "彩虹",
+    "Kowloon Bay": "九龍灣",
+    "Ngau Tau Kok": "牛頭角",
+    "Kwun Tong": "觀塘",
+    "Lam Tin": "藍田",
+    "Yau Tong": "油塘",
+    "Tiu Keng Leng": "調景嶺",
+
+    # Tseung Kwan O Line
+    "Tseung Kwan O": "將軍澳",
+    "Hang Hau": "坑口",
+    "Po Lam": "寶琳",
+    "LOHAS Park": "康城",
+
+    # South Island Line
+    "Ocean Park": "海洋公園",
+    "Wong Chuk Hang": "黃竹坑",
+    "Lei Tung": "利東",
+    "South Horizons": "海怡半島",
+
+    # Tung Chung Line
+    "Hong Kong": "香港",
+    "Kowloon": "九龍",
+    "Olympic": "奧運",
+    "Nam Cheong": "南昌",
+    "Tsing Yi": "青衣",
+    "Sunny Bay": "欣澳",
+    "Tung Chung": "東涌",
+
+    # Airport Express
+    "Airport": "機場",
+    "AsiaWorld-Expo": "博覽館",
+
+    # Disneyland Resort Line
+    "Disneyland Resort": "迪士尼",
+
+    # East Rail Line
+    "Exhibition Centre": "會展",
+    "Hung Hom": "紅磡",
+    "Mong Kok East": "旺角東",
+    "Tai Wai": "大圍",
+    "Sha Tin": "沙田",
+    "Fo Tan": "火炭",
+    "Racecourse": "馬場",
+    "University": "大學",
+    "Tai Po Market": "大埔墟",
+    "Tai Wo": "太和",
+    "Fanling": "粉嶺",
+    "Sheung Shui": "上水",
+    "Lo Wu": "羅湖",
+    "Lok Ma Chau": "落馬洲",
+
+    # Tuen Ma Line
+    "Tuen Mun": "屯門",
+    "Siu Hong": "兆康",
+    "Tin Shui Wai": "天水圍",
+    "Long Ping": "朗屏",
+    "Yuen Long": "元朗",
+    "Kam Sheung Road": "錦上路",
+    "Tsuen Wan West": "荃灣西",
+    "Austin": "柯士甸",
+    "East Tsim Sha Tsui": "尖東",
+    "To Kwa Wan": "土瓜灣",
+    "Sung Wong Toi": "宋皇臺",
+    "Kai Tak": "啟德",
+    "Hin Keng": "顯徑",
+    "Che Kung Temple": "車公廟",
+    "Sha Tin Wai": "沙田圍",
+    "City One": "第一城",
+    "Shek Mun": "石門",
+    "Tai Shui Hang": "大水坑",
+    "Heng On": "恒安",
+    "Ma On Shan": "馬鞍山",
+    "Wu Kai Sha": "烏溪沙",
+}
+
+# Define MTR lines and their stations
 lines = {
     "Island": [
         "Kennedy Town", "HKU", "Sai Ying Pun", "Sheung Wan", "Central",
@@ -18,58 +137,41 @@ lines = {
         "North Point", "Quarry Bay", "Tai Koo", "Sai Wan Ho", "Shau Kei Wan",
         "Heng Fa Chuen", "Chai Wan"
     ],
-
     "Tsuen Wan": [
         "Tsuen Wan", "Tai Wo Hau", "Kwai Hing", "Kwai Fong", "Lai King",
         "Mei Foo", "Lai Chi Kok", "Cheung Sha Wan", "Sham Shui Po",
         "Prince Edward", "Mong Kok", "Yau Ma Tei", "Jordan", "Tsim Sha Tsui",
         "Admiralty", "Central"
     ],
-
     "Kwun Tong": [
         "Whampoa", "Ho Man Tin", "Yau Ma Tei", "Mong Kok", "Prince Edward",
         "Shek Kip Mei", "Kowloon Tong", "Lok Fu", "Wong Tai Sin", "Diamond Hill",
         "Choi Hung", "Kowloon Bay", "Ngau Tau Kok", "Kwun Tong", "Lam Tin",
         "Yau Tong", "Tiu Keng Leng"
     ],
-
     "Tseung Kwan O": [
         "North Point", "Quarry Bay", "Yau Tong", "Tiu Keng Leng",
         "Tseung Kwan O", "Hang Hau", "Po Lam"
     ],
-
-    "Tseung Kwan O_LOHAS": [  # Branch to LOHAS Park
-        "Tiu Keng Leng", "Tseung Kwan O", "LOHAS Park"
-    ],
-
     "South Island": [
         "Admiralty", "Ocean Park", "Wong Chuk Hang", "Lei Tung", "South Horizons"
     ],
-
     "Tung Chung": [
         "Hong Kong", "Kowloon", "Olympic", "Nam Cheong", "Lai King",
         "Tsing Yi", "Sunny Bay", "Tung Chung"
     ],
-
     "Airport Express": [
         "Hong Kong", "Kowloon", "Tsing Yi", "Airport", "AsiaWorld-Expo"
     ],
-
     "Disneyland Resort": [
         "Sunny Bay", "Disneyland Resort"
     ],
-
     "East Rail": [
         "Admiralty", "Exhibition Centre", "Hung Hom", "Mong Kok East",
         "Kowloon Tong", "Tai Wai", "Sha Tin", "Fo Tan", "Racecourse",
         "University", "Tai Po Market", "Tai Wo", "Fanling", "Sheung Shui",
         "Lo Wu"
     ],
-
-    "East Rail_LMC": [  # Branch to Lok Ma Chau
-        "Sheung Shui", "Lok Ma Chau"
-    ],
-
     "Tuen Ma": [
         "Tuen Mun", "Siu Hong", "Tin Shui Wai", "Long Ping", "Yuen Long",
         "Kam Sheung Road", "Tsuen Wan West", "Mei Foo", "Nam Cheong",
@@ -80,34 +182,35 @@ lines = {
     ],
 }
 
-# Note: Central and Hong Kong are connected via walkway (treated as interchange)
-# Tsim Sha Tsui and East Tsim Sha Tsui are connected via walkway
+# Walkway connections
 interchange_walkways = [
     ("Central", "Hong Kong"),
     ("Tsim Sha Tsui", "East Tsim Sha Tsui"),
 ]
 
+# Branch connections (same line, no transfer needed)
+# Format: (station1, station2, line_name)
+branch_edges = [
+    ("Sheung Shui", "Lok Ma Chau", "East Rail"),      # East Rail branch to Lok Ma Chau
+    ("Tseung Kwan O", "LOHAS Park", "Tseung Kwan O"),  # TKO branch to LOHAS Park
+]
+
+
+def get_chinese(station):
+    """Get Chinese name for a station."""
+    return chinese_names.get(station, station)
+
 
 def build_mtr_graph():
-    """
-    Build a graph where:
-    - Nodes are (station, line) tuples
-    - Edges connect:
-      1. Adjacent stations on the same line (weight=0, no transfer)
-      2. Same station on different lines (weight=1, transfer)
-    """
+    """Build graph where nodes are (station, line) tuples."""
     G = nx.Graph()
-
-    # Track which lines serve each station
     station_lines = defaultdict(set)
 
-    # Add edges for each line
     for line_name, stations in lines.items():
         for station in stations:
             station_lines[station].add(line_name)
             G.add_node((station, line_name))
 
-        # Connect adjacent stations on the same line (no transfer needed)
         for i in range(len(stations) - 1):
             G.add_edge(
                 (stations[i], line_name),
@@ -116,7 +219,17 @@ def build_mtr_graph():
                 edge_type="same_line"
             )
 
-    # Add transfer edges (same station, different lines)
+    # Add branch edges (same line, no transfer)
+    for junction, branch_station, line_name in branch_edges:
+        station_lines[branch_station].add(line_name)
+        G.add_node((branch_station, line_name))
+        G.add_edge(
+            (junction, line_name),
+            (branch_station, line_name),
+            weight=0,
+            edge_type="same_line"
+        )
+
     for station, serving_lines in station_lines.items():
         for line1, line2 in combinations(serving_lines, 2):
             G.add_edge(
@@ -126,7 +239,6 @@ def build_mtr_graph():
                 edge_type="transfer"
             )
 
-    # Add walkway connections (treated as transfers)
     for station1, station2 in interchange_walkways:
         lines1 = station_lines[station1]
         lines2 = station_lines[station2]
@@ -143,60 +255,87 @@ def build_mtr_graph():
 
 
 def min_transfers(G, station_lines, start_station, end_station):
-    """
-    Find minimum number of transfers needed between two stations.
-    Uses Dijkstra's algorithm on the (station, line) graph.
-    """
+    """Find minimum transfers between two stations."""
     if start_station == end_station:
-        return 0, [start_station]
+        return 0, [(start_station, None)]
 
-    # Get all possible starting and ending nodes
     start_nodes = [(start_station, line) for line in station_lines[start_station]]
     end_nodes = set((end_station, line) for line in station_lines[end_station])
 
     if not start_nodes or not end_nodes:
         return float('inf'), []
 
-    # Dijkstra from all start nodes
     min_cost = float('inf')
     best_path = []
 
     for start_node in start_nodes:
-        try:
-            # Find shortest path (by transfer count) to any end node
-            for end_node in end_nodes:
-                try:
-                    path = nx.dijkstra_path(G, start_node, end_node, weight='weight')
-                    cost = nx.dijkstra_path_length(G, start_node, end_node, weight='weight')
-                    if cost < min_cost:
-                        min_cost = cost
-                        best_path = path
-                except nx.NetworkXNoPath:
-                    continue
-        except:
-            continue
+        for end_node in end_nodes:
+            try:
+                path = nx.dijkstra_path(G, start_node, end_node, weight='weight')
+                cost = nx.dijkstra_path_length(G, start_node, end_node, weight='weight')
+                if cost < min_cost:
+                    min_cost = cost
+                    best_path = path
+            except nx.NetworkXNoPath:
+                continue
 
     return min_cost, best_path
 
 
-def analyze_network(exclude_disneyland=True):
-    """
-    Analyze the MTR network and find all station pairs that require more than 2 transfers.
-    """
-    G, station_lines = build_mtr_graph()
+def extract_interchanges(path):
+    """Extract interchange stations from a path."""
+    if not path or len(path) < 2:
+        return []
 
-    # Get all unique stations
+    interchanges = []
+    current_line = path[0][1]
+
+    for i, (station, line) in enumerate(path[1:], 1):
+        if line != current_line:
+            # Transfer happened - the station where we transfer is an interchange
+            # It could be same station (normal transfer) or different station (walkway)
+            prev_station = path[i-1][0]
+            if prev_station == station:
+                interchanges.append(station)
+            else:
+                # Walkway transfer - show both stations
+                interchanges.append(f"{prev_station}/{station}")
+            current_line = line
+
+    return interchanges
+
+
+def format_route_chinese(start, end, path):
+    """Format route as: start -> [interchanges] -> end in Chinese."""
+    interchanges = extract_interchanges(path)
+
+    start_cn = get_chinese(start)
+    end_cn = get_chinese(end)
+
+    if interchanges:
+        interchange_str = ", ".join([
+            get_chinese(ic) if "/" not in ic
+            else "/".join(get_chinese(s) for s in ic.split("/"))
+            for ic in interchanges
+        ])
+        return f"{start_cn} -> [{interchange_str}] -> {end_cn}"
+    else:
+        return f"{start_cn} -> {end_cn}"
+
+
+def analyze_network(exclude_disneyland=True):
+    """Analyze the MTR network."""
+    G, station_lines = build_mtr_graph()
     all_stations = set(station_lines.keys())
 
     if exclude_disneyland:
         all_stations.discard("Disneyland Resort")
 
-    print(f"Total stations (excluding Disneyland: {exclude_disneyland}): {len(all_stations)}")
+    print(f"Total stations: {len(all_stations)}")
     print(f"Total station-line nodes: {G.number_of_nodes()}")
     print(f"Total edges: {G.number_of_edges()}")
     print()
 
-    # Analyze all pairs
     max_transfers = 0
     worst_pairs = []
     transfer_distribution = defaultdict(int)
@@ -217,10 +356,9 @@ def analyze_network(exclude_disneyland=True):
             elif transfers == max_transfers:
                 worst_pairs.append((station1, station2, transfers, path))
 
-    # Print results
-    print("\n" + "="*60)
+    print("\n" + "="*70)
     print("RESULTS")
-    print("="*60)
+    print("="*70)
 
     print("\nTransfer Distribution:")
     for t in sorted(transfer_distribution.keys()):
@@ -230,79 +368,60 @@ def analyze_network(exclude_disneyland=True):
     print(f"\nMaximum transfers needed: {max_transfers}")
 
     if max_transfers > 2:
-        print(f"\n[!] CLAIM IS FALSE! Found {len(worst_pairs)} pairs requiring >{2} transfers:")
-        for s1, s2, t, path in worst_pairs[:10]:  # Show first 10
-            print(f"\n  {s1} -> {s2}: {t} transfers")
-            print(f"    Path: {format_path(path)}")
+        print(f"\n[!] CLAIM IS FALSE! Found {len(worst_pairs)} pairs requiring {max_transfers} transfers:\n")
+        for idx, (s1, s2, t, path) in enumerate(worst_pairs, 1):
+            route = format_route_chinese(s1, s2, path)
+            print(f"  {idx:2d}. {route}")
     else:
         print(f"\n[OK] CLAIM IS TRUE! All station pairs can be reached with <=2 transfers.")
-
-    # Find pairs with exactly 2 transfers (edge cases)
-    two_transfer_pairs = [(s1, s2, t, p) for s1, s2, t, p in
-                          [(station1, station2, *min_transfers(G, station_lines, station1, station2))
-                           for station1, station2 in combinations(station_list, 2)]
-                          if t == 2]
-
-    print(f"\nPairs requiring exactly 2 transfers: {len(two_transfer_pairs)}")
-    if two_transfer_pairs:
-        print("Examples:")
-        for s1, s2, t, path in two_transfer_pairs[:5]:
-            print(f"  {s1} -> {s2}")
-            print(f"    Path: {format_path(path)}")
 
     return transfer_distribution, worst_pairs
 
 
-def format_path(path):
-    """Format a path for display, showing transfers."""
-    if not path:
-        return "No path"
-
-    result = []
-    current_line = path[0][1]
-    result.append(f"[{current_line}] {path[0][0]}")
-
-    for station, line in path[1:]:
-        if line != current_line:
-            result.append(f"-> TRANSFER to [{line}]")
-            current_line = line
-        result.append(f"-> {station}")
-
-    return " ".join(result)
-
-
-def test_specific_pair(station1, station2):
-    """Test a specific station pair."""
+def test_from_station(source, targets=None):
+    """Test transfers from a source station to specific targets or a line."""
     G, station_lines = build_mtr_graph()
-    transfers, path = min_transfers(G, station_lines, station1, station2)
-    print(f"\n{station1} -> {station2}")
-    print(f"Minimum transfers: {transfers}")
-    print(f"Path: {format_path(path)}")
-    return transfers, path
+
+    if targets is None:
+        targets = sorted(station_lines.keys())
+
+    print(f"\nTransfers from {get_chinese(source)} ({source}):")
+    print("-" * 70)
+
+    for dest in targets:
+        if dest == source:
+            continue
+        transfers, path = min_transfers(G, station_lines, source, dest)
+        route = format_route_chinese(source, dest, path)
+        print(f"  {transfers} transfers: {route}")
+
+        # Show detailed path
+        if path:
+            path_detail = []
+            for station, line in path:
+                path_detail.append(f"{get_chinese(station)}[{line}]")
+            print(f"      Path: {' -> '.join(path_detail)}")
+        print()
 
 
 if __name__ == "__main__":
     print("MTR Network Transfer Analysis")
-    print("="*60)
+    print("="*70)
     print("Testing claim: Any two stations reachable with <=2 transfers")
     print("(Excluding Disneyland Resort)")
-    print("="*60 + "\n")
+    print("="*70 + "\n")
 
-    # Run full analysis
-    analyze_network(exclude_disneyland=True)
+    analyze_network(exclude_disneyland=False)
 
-    # Test some interesting pairs
-    print("\n" + "="*60)
-    print("TESTING SPECIFIC PAIRS")
-    print("="*60)
-
-    test_cases = [
-        ("Chai Wan", "Tuen Mun"),  # Far east to far west
-        ("Lo Wu", "South Horizons"),  # Border to south island
-        ("Airport", "LOHAS Park"),  # Two termini
-        ("Wu Kai Sha", "Kennedy Town"),  # Northeast to west
-        ("Po Lam", "Tung Chung"),  # East to Lantau
+    # Test Airport to Kwun Tong Line stations
+    kwun_tong_line = [
+        "Whampoa", "Ho Man Tin", "Yau Ma Tei", "Mong Kok", "Prince Edward",
+        "Shek Kip Mei", "Kowloon Tong", "Lok Fu", "Wong Tai Sin", "Diamond Hill",
+        "Choi Hung", "Kowloon Bay", "Ngau Tau Kok", "Kwun Tong", "Lam Tin",
+        "Yau Tong", "Tiu Keng Leng"
     ]
 
-    for s1, s2 in test_cases:
-        test_specific_pair(s1, s2)
+    print("\n" + "="*70)
+    print("DEBUG: Airport to Kwun Tong Line stations")
+    print("="*70)
+    test_from_station("Airport", kwun_tong_line)
